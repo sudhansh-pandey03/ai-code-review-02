@@ -134,24 +134,24 @@ function ProfileTab({ profile }: { profile: SettingsProfile }) {
 }
 
 /**
- * Builds the monthly usage summary line for the subscription tab.
+ * Builds the weekly usage summary line for the subscription tab.
  *
- * @param usage - Review count used and optional monthly limit.
+ * @param usage - Review count used and optional weekly limit.
  * @returns Sentence describing current usage.
  */
 function getUsageText(usage: UsageSummary): string {
   if (usage.limit === null) {
-    return `${usage.used} reviews used this month (unlimited)`;
+    return `${usage.used} reviews used this week (unlimited)`;
   }
 
-  return `${usage.used} / ${usage.limit} reviews used this month`;
+  return `${usage.used} / ${usage.limit} reviews used this week · resets every Monday`;
 }
 
 /**
  * Subscription tab — plan card, usage, feature list, billing actions.
  *
  * @param subscription - Current plan and billing status.
- * @param usage - Monthly AI review usage counts.
+ * @param usage - Weekly AI review usage counts.
  * @returns Subscription management card.
  */
 function SubscriptionTab({
@@ -241,7 +241,7 @@ function SubscriptionTab({
  *
  * @param profile - User profile data from the server.
  * @param subscription - Billing subscription state.
- * @param usage - Monthly review usage summary.
+ * @param usage - Weekly review usage summary.
  * @returns Tabbed settings UI below `DashboardHeader`.
  */
 export function SettingsContent({

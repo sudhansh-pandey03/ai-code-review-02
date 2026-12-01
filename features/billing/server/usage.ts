@@ -1,17 +1,23 @@
-import { startOfMonth } from "date-fns";
+import { startOfWeek } from "date-fns";
 
 import { getUserInstallationId } from "@/features/github/server/installation";
 import { getUserSubscription } from "@/features/billing/server/subscription";
 import { prisma } from "@/lib/db";
 
-export const FREE_MONTHLY_LIMIT = 5;
+/** Free plan: this many AI reviews per week. The count resets every Monday 00:00 (server time, UTC on Vercel). */
+export const FREE_WEEKLY_LIMIT = 5;
 
 export type UsageSummary = {
   used: number;
   limit: number | null;
 };
 
-export async function getReviewsThisMonth(userId: string): Promise<number> {
+/** Start of the current usage week (Monday 00:00). Reviews before this don't count. */
+function getWeekStart(): Date {
+  return startOfWeek(new Date(), { weekStartsOn: 1 });
+}
+
+export async function getReviewsThisWeek(userId: string): Promise<number> {
   const installationId = await getUserInstallationId(userId);
 
   if (!installationId) {
@@ -22,7 +28,7 @@ export async function getReviewsThisMonth(userId: string): Promise<number> {
     where: {
       installationId,
       status: "reviewed",
-      reviewedAt: { gte: startOfMonth(new Date()) },
+      reviewedAt: { gte: getWeekStart() },
     },
   });
 }
@@ -34,19 +40,19 @@ export async function canUserReview(userId: string): Promise<boolean> {
     return true;
   }
 
-  const used = await getReviewsThisMonth(userId);
-  return used < FREE_MONTHLY_LIMIT;
+  const used = await getReviewsThisWeek(userId);
+  return used < FREE_WEEKLY_LIMIT;
 }
 
 export async function getUsageSummary(userId: string): Promise<UsageSummary> {
   const [subscription, used] = await Promise.all([
     getUserSubscription(userId),
-    getReviewsThisMonth(userId),
+    getReviewsThisWeek(userId),
   ]);
 
   if (subscription.plan === "pro" && subscription.status === "active") {
     return { used, limit: null };
   }
 
-  return { used, limit: FREE_MONTHLY_LIMIT };
+  return { used, limit: FREE_WEEKLY_LIMIT };
 }

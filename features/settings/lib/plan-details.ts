@@ -7,7 +7,7 @@ export const PLAN_DETAILS: Record<
   free: {
     label: "Free",
     features: [
-      "Up to 5 AI reviews per month",
+      "Up to 5 AI reviews per week",
       "Public and private repositories only",
       "Community support",
     ],
