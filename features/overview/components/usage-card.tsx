@@ -20,12 +20,12 @@ export function UsageCard({ usage }: { usage: OverviewUsage }) {
             <CardContent>
                 {limit === null ? (
                     <p className="text-xs text-muted-foreground">
-                        <span className="font-medium text-foreground">{used}</span> reviews this month ·
+                        <span className="font-medium text-foreground">{used}</span> reviews this week ·
                         unlimited on Pro
                     </p>
                 ) : (
                     <Progress value={Math.min(100, (used / limit) * 100)}>
-                        <ProgressLabel>Reviews this month</ProgressLabel>
+                        <ProgressLabel>Reviews this week</ProgressLabel>
                         <span className="ml-auto text-xs/relaxed text-muted-foreground tabular-nums">
                             {used} / {limit}
                         </span>
