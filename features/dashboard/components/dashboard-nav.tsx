@@ -6,6 +6,7 @@ import {
   LayoutIcon ,
   GitBranch,
   GitPullRequest,
+  ClockCounterClockwise,
   GithubLogo,
   Gear,
 } from "@phosphor-icons/react";
@@ -27,6 +28,7 @@ const NAV_ICONS = {
   "layout-dashboard": LayoutIcon ,
   "folder-git-2": GitBranch,
   "git-pull-request": GitPullRequest,
+  "repo-history": ClockCounterClockwise,
   github: GithubLogo,
   settings: Gear,
 } as const;
