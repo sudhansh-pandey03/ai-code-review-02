@@ -2,6 +2,7 @@ export const DASHBOARD_ROUTES = {
   overview: "/dashboard",
   repos: "/dashboard/repos",
   pullRequest:"/dashboard/pull-request",
+  repoHistory: "/dashboard/repo-history",
   github: "/dashboard/github",
   settings: "/dashboard/settings",
 } as const;
@@ -24,6 +25,11 @@ export const DASHBOARD_NAV_ITEMS = [
     title: "Pull Requests",
     href: DASHBOARD_ROUTES.pullRequest,
     icon: "git-pull-request" as const,
+  },
+  {
+    title: "Repo History",
+    href: DASHBOARD_ROUTES.repoHistory,
+    icon: "repo-history" as const,
   },
   {
     title: "GitHub App",
