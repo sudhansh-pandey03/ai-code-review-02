@@ -38,10 +38,7 @@ Saari queries `Promise.all` se ek saath chalti hain. p50/p95 latency Postgres ke
 
 ## Deploy kaise karein (ek baar)
 
-1. Production DB pe migration chalao (Vercel build migration nahi chalata):
-   ```bash
-   DATABASE_URL="<neon production url>" npx prisma migrate deploy
-   ```
+1. Migration ab Vercel ka **production build khud chalata hai** (`scripts/migrate-on-vercel.mjs`), isliye local machine se Neon tak connection ki zarurat nahi. Vercel env mein `DIRECT_URL` daalo: Neon ka direct connection string (host mein `-pooler` nahi hota). Preview builds migration nahi chalate.
 2. Token banao: `openssl rand -hex 32`
 3. Vercel → Project → Settings → Environment Variables mein `ADMIN_STATS_TOKEN` daalo, phir redeploy.
 
