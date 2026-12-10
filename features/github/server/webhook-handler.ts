@@ -4,6 +4,7 @@ import { getGithubApp } from "../utils/github-app";
 import { getUserIdByInstallationId } from "./installation";
 import { canUserReview } from "@/features/billing/server/usage";
 import { prisma } from "@/lib/db";
+import { startReviewRun } from "@/features/metrics/server/review-run";
 
 
 const REVIEWABLE_ACTIONS = ["opened", "synchronize", "reopened"];
@@ -60,6 +61,15 @@ export async function handleGithubWebhook(request: Request) {
 
   const pullRequest = await savePullRequest(event);
 
+  // Metrics: same fields for every review run of this PR.
+  const runInput = {
+    pullRequestId: pullRequest.id,
+    installationId: event.installation.id,
+    repoFullName: pullRequest.repoFullName,
+    prNumber: pullRequest.prNumber,
+    action: event.action,
+  };
+
   const userId = await getUserIdByInstallationId(event.installation.id);
 
   if(userId){
@@ -73,13 +83,18 @@ export async function handleGithubWebhook(request: Request) {
           status:"rate_limited"
         }
       });
+      // Metrics: count blocked reviews too (shows free-plan limit is being hit).
+      await startReviewRun({ ...runInput, status: "rate_limited" });
       return Response.json({ received: true  , rateLimited:true});
     }
   }
 
+  // Metrics: the clock for review latency starts here (receivedAt = now).
+  const reviewRunId = await startReviewRun(runInput);
+
   await inngest.send({
     name: "github/pr.received",
-    data: { pullRequestId: pullRequest.id },
+    data: { pullRequestId: pullRequest.id, reviewRunId },
   });
 
   return Response.json({ received: true });

@@ -6,6 +6,7 @@ import { postPrComment } from "./post-pr-comment";
 import { chunkPrFiles } from "../utils/chunk-code";
 import { buildPrNamespace, saveChunksToPinecone, searchPrContext } from "./vector";
 import { buildRepoNamespace } from "@/features/repo-sync/server/repo-sync";
+import { finishReviewRun } from "@/features/metrics/server/review-run";
 
 
 export const reviewPullRequest = inngest.createFunction(
@@ -15,6 +16,7 @@ export const reviewPullRequest = inngest.createFunction(
       // Runs once all retries are used up, so the PR doesn't stay "processing" forever.
       onFailure: async ({ event, error }) => {
         const pullRequestId = event.data.event.data?.pullRequestId;
+        const reviewRunId = event.data.event.data?.reviewRunId;
 
         if (typeof pullRequestId !== "string") {
           return;
@@ -26,10 +28,18 @@ export const reviewPullRequest = inngest.createFunction(
           where: { id: pullRequestId },
           data: { status: "failed" },
         });
+
+        // Metrics: count this run as failed and keep the reason.
+        await finishReviewRun(
+          typeof reviewRunId === "string" ? reviewRunId : null,
+          { status: "failed", errorMessage: error.message }
+        );
       },
     },
     async ({ event, step }) => {
       const pullRequestId = event.data.pullRequestId;
+      // Metrics row created by the webhook (null for events sent before metrics existed).
+      const reviewRunId: string | null = event.data.reviewRunId ?? null;
   
       const pullRequest = await step.run("mark-processing", async () => {
         return prisma.pullRequest.update({
@@ -38,7 +48,7 @@ export const reviewPullRequest = inngest.createFunction(
         });
       });
   
-      const chunks = await step.run("breakdown-code", async () => {
+      const { chunks, filesCount } = await step.run("breakdown-code", async () => {
         const files = await getPullRequestFiles(
           pullRequest.installationId,
           pullRequest.repoFullName,
@@ -46,7 +56,10 @@ export const reviewPullRequest = inngest.createFunction(
         );
   
         // Turn unified diffs into fixed-size chunks for embedding
-        return chunkPrFiles(pullRequest.prNumber, files);
+        return {
+          chunks: chunkPrFiles(pullRequest.prNumber, files),
+          filesCount: files.length,
+        };
       });
   
       if (chunks.length === 0) {
@@ -55,6 +68,8 @@ export const reviewPullRequest = inngest.createFunction(
             where: { id: pullRequestId },
             data: { status: "reviewed" },
           });
+
+          await finishReviewRun(reviewRunId, { status: "skipped", filesCount, chunkCount: 0 });
         });
   
         return { pullRequestId, status: "reviewed", reason: "no code to review" };
@@ -119,6 +134,13 @@ export const reviewPullRequest = inngest.createFunction(
             reviewComment: review,
             reviewedAt: new Date(),
           },
+        });
+
+        // Metrics: review is posted, so save success + latency + size of the PR.
+        await finishReviewRun(reviewRunId, {
+          status: "success",
+          filesCount,
+          chunkCount: chunks.length,
         });
       });
   
