@@ -9,6 +9,9 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // The Prisma CLI (migrations) prefers DIRECT_URL: Neon's direct
+    // connection, without "-pooler" in the host. Migrations need a direct
+    // connection; the app itself keeps using the pooled DATABASE_URL (lib/db.ts).
+    url: process.env["DIRECT_URL"] ?? process.env["DATABASE_URL"],
   },
 });
