@@ -69,6 +69,28 @@ model PullRequest {
   @@map("pull_request")
 }
 
+// Metrics: one row per review attempt (a PR can be reviewed many times, on every push).
+// Used only for stats: total reviews, success rate, latency. See docs/metrics/README.md.
+model ReviewRun {
+  id             String    @id @default(cuid())
+  pullRequestId  String
+  installationId Int
+  repoFullName   String
+  prNumber       Int
+  action         String // webhook action: opened | synchronize | reopened
+  status         String    @default("queued") // queued | success | failed | skipped | rate_limited
+  receivedAt     DateTime  @default(now()) // when our webhook got the event
+  finishedAt     DateTime? // when the review comment was posted (or the run failed)
+  latencyMs      Int? // finishedAt - receivedAt, in milliseconds
+  filesCount     Int? // files with a diff in the PR
+  chunkCount     Int? // code chunks embedded into Pinecone
+  errorMessage   String?
+
+  @@index([receivedAt])
+  @@index([installationId])
+  @@map("review_run")
+}
+
 model RepoSync {
   id             String    @id @default(cuid())
   installationId Int
