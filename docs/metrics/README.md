@@ -45,7 +45,15 @@ Saari queries `Promise.all` se ek saath chalti hain. p50/p95 latency Postgres ke
 2. Token banao: `openssl rand -hex 32`
 3. Vercel → Project → Settings → Environment Variables mein `ADMIN_STATS_TOKEN` daalo, phir redeploy.
 
-## Numbers kaise padhein
+## Numbers kaise dekhein: admin page (sabse aasaan)
+
+Vercel env mein `ADMIN_EMAILS` daalo (wahi email jisse GitHub se login karte ho). Phir login karke kholo:
+
+`https://<your-app>.vercel.app/dashboard/admin/stats`
+
+Yahan saare numbers cards mein dikhte hain. Jinka email list mein nahi hai unhe 404 milta hai, isliye doston ko yeh page dikhega hi nahi (check server pe hota hai, `features/metrics/lib/admin.ts`).
+
+## Numbers kaise padhein (API)
 
 ```bash
 curl -s -H "Authorization: Bearer <ADMIN_STATS_TOKEN>" https://<your-app>.vercel.app/api/admin/stats
