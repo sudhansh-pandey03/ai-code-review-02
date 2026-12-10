@@ -65,7 +65,8 @@ export async function finishReviewRun(
         errorMessage: input.errorMessage?.slice(0, 500),
         finishedAt,
         // Latency = time from webhook received to review posted (what the user actually waits).
-        latencyMs: finishedAt.getTime() - run.receivedAt.getTime(),
+        // Math.max guards against small clock differences between serverless machines.
+        latencyMs: Math.max(0, finishedAt.getTime() - run.receivedAt.getTime()),
       },
     });
   } catch (error) {

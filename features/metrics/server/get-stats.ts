@@ -12,6 +12,7 @@ type LatencyRow = {
   p95_ms: number | null;
 };
 
+/** Milliseconds -> seconds with one decimal place (e.g. 12345 -> 12.3). */
 function toSeconds(ms: number | null | undefined): number | null {
   return ms == null ? null : Math.round(Number(ms) / 100) / 10;
 }
