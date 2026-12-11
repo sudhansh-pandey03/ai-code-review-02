@@ -19,7 +19,7 @@ import { GithubSignInForm } from '@/features/auth/components/github-sign-in-form
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to Chai AI Code Reviewer with your GitHub account.",
+  description: "Sign in to Suddh AI Code Review with your GitHub account.",
 };
 
 type SignInPageProps = {
@@ -35,7 +35,7 @@ const SignInPage = async({searchParams}:SignInPageProps) => {
         <div className="mb-6 flex justify-center pt-2">
           <Image
             src="/logo2.svg"
-            alt="Chai AI Code Reviewer"
+            alt="Suddh AI Code Review"
             width={172}
             height={172}
             priority

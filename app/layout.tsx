@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Chai AI Code Reviewer",
+  title: "Suddh AI Code Review",
   description: "AI code reviews for every GitHub pull request.",
 };
 

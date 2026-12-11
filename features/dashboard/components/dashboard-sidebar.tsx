@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 
 
 import { DASHBOARD_ROUTES } from "@/features/dashboard/lib/routes";
@@ -57,6 +58,19 @@ export function DashboardSidebar({ user, plan = "Free" }: DashboardSidebarProps)
         <DashboardNav />
       </SidebarContent>
       <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip="Back to home"
+              render={
+                <Link href="/">
+                  <ArrowLeft />
+                  <span>Back to home</span>
+                </Link>
+              }
+            />
+          </SidebarMenuItem>
+        </SidebarMenu>
         <SidebarSeparator />
         <SidebarUserButton user={user} plan={plan} />
       </SidebarFooter>

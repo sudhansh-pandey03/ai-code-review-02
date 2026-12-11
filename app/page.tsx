@@ -20,7 +20,7 @@ import { PLAN_DETAILS } from "@/features/settings/lib/plan-details";
 import { SIGN_IN_PATH } from "@/features/auth/utils";
 
 export const metadata: Metadata = {
-  title: "Chai AI Code Reviewer · AI reviews for every pull request",
+  title: "Suddh AI Code Review · AI reviews for every pull request",
   description:
     "Install the GitHub App and get an AI code review on every pull request: bugs, security issues and clear fixes, posted as a PR comment.",
 };
@@ -68,7 +68,7 @@ const FEATURES = [
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2" aria-label="Chai AI Code Reviewer home">
+    <Link href="/" className="flex items-center gap-2" aria-label="Suddh AI Code Review home">
       <Image
         src="/logo2.svg"
         alt=""
@@ -76,7 +76,7 @@ function Logo() {
         height={32}
         priority
       />
-      <span className="text-sm font-semibold tracking-tight">Chai AI Code Reviewer</span>
+      <span className="text-sm font-semibold tracking-tight">Suddh AI Code Review</span>
     </Link>
   );
 }
@@ -265,7 +265,7 @@ export default async function Home() {
 
       <footer className="border-t border-border">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row">
-          <span>© {new Date().getFullYear()} Chai AI Code Reviewer</span>
+          <span>© {new Date().getFullYear()} Suddh AI Code Review</span>
           <span>Reviews powered by AI. Always double-check before merging.</span>
         </div>
       </footer>
